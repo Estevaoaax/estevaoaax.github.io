@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Usuários e acessos · Ferramentas AAX</title>
+<link rel="icon" href="assets/aax-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gantari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/hub.css">
+<style>
+.wrap{padding:24px var(--gut);max-width:1300px;width:100%}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--coral)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar input{border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-width:240px}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:700;background:#f8f9fb;border-bottom:1px solid var(--line);padding:10px 12px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #eef0f4;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#fafbfd}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef0f5;color:var(--muted);margin:1px 3px 1px 0;white-space:nowrap}
+.tag.soc{background:rgba(254,78,69,.14);color:#b8352e}.tag.adm{background:#e7f0f6;color:#2f6283}.tag.off{background:#f3e3e2;color:#9b2a23}
+.regra{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.55;color:var(--muted);margin-top:16px}
+.regra b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.grid2 .fl input,.grid2 .fl select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;color:var(--ink)}
+.cat{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.cat label{display:flex;gap:7px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;max-width:260px;font-size:13px}
+.cat label small{display:block;color:var(--muted);font-weight:400}
+.emp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.emp h4{margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.emp h4 img{height:26px}
+.mod{display:grid;grid-template-columns:minmax(160px,1fr) 170px;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.mod select{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.blk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}
+.blk label{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:flex;gap:5px;align-items:center}
+h4.sec{margin:18px 0 8px}
+.aviso{background:#fff4f3;border:1px solid #f7cfcb;color:#9b2a23;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.mod{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="veil" id="veil"><div class="spin"></div></div>
+<div id="app"></div>
+<div class="mdl" id="mdl"></div>
+<div id="toast"></div>
+<script src="assets/hub.js"></script>
+<script>
+let EU=null,U=[],SOC=new Set(),ADM=new Set(),EMP=[],MOD=[],MEMP=[],MMOD=[],MEMB=[],BLOCOS={},ABA='u',Q='';
+const souSocio=()=>EU&&EU.categoria==='socio';
+const catDe=e=>SOC.has(e)?'socio':ADM.has(e)?'admin_modulos':'parceiro';
+const PAPEL={admin:'Administrador',editor:'Editor',leitor:'Leitor'};
+// Consultório: os perfis ficam na tabela do próprio consultório (membros), não no HUB
+const EH_CONS=(e,m)=>e==='dra-juliana'&&m==='consultorio';
+const PERFIL_CONS={admin:'Acesso Total',medica:'Acesso Médico',secretaria:'Acesso Secretária'};
+const consDe=email=>MEMB.find(x=>x.email===email&&x.ativo)||null;
+
+async function carregar(){
+ if(DEMO){
+  EU=DEMO_ACESSO;
+  U=[{email:'estevao@exemplo.com',nome:'Estevão (demonstração)',ativo:true},{email:'pessoa1@exemplo.com',nome:'Pessoa Exemplo 1',ativo:true},{email:'pessoa2@exemplo.com',nome:'Pessoa Exemplo 2',ativo:false}];
+  SOC=new Set(['estevao@exemplo.com']);ADM=new Set();
+  EMP=DEMO_ACESSO.empresas.map(e=>({slug:e.slug,nome:e.nome,logo:e.logo,somente_socios:false}));
+  MOD=[{empresa:'empresa-a',slug:'ferramenta-1',nome:'Ferramenta de gestão',por_blocos:true},{empresa:'empresa-b',slug:'ferramenta-2',nome:'Ferramenta de agenda'}];
+  EMP=EMP.map(e=>({...e,somente_socios:e.slug==='estevao'}));
+  MOD=[{empresa:'estevao',slug:'vida-pessoal',nome:'Vida Pessoal',somente_socios:true},{empresa:'dra-juliana',slug:'consultorio',nome:'Consultório Proativo'}];
+  MEMP=[];MMOD=[];MEMB=[{email:'estevao@exemplo.com',nome:'Estevão (demonstração)',perfil:'admin',ativo:true},{email:'pessoa1@exemplo.com',nome:'Pessoa Exemplo 1',perfil:'secretaria',ativo:true}];
+  BLOCOS={};
+  return;
+ }
+ const q=async(t,s='*')=>{const {data,error}=await sb.from(t).select(s);if(error)throw new Error(t+': '+error.message);return data};
+ const [u,s,a,e,m,me,mm]=await Promise.all([q('hub_usuarios'),q('hub_socios'),q('hub_admins_modulos'),q('hub_empresas'),q('hub_modulos'),q('hub_membros_empresa'),q('hub_membros_modulo')]);
+ // perfis do consultório (só quem tem Acesso Total no consultório consegue ler esta lista)
+ try{MEMB=await q('membros','email,nome,perfil,ativo,trocar_senha')}catch(_){MEMB=[]}
+ for(const x of MEMB){if(!u.some(y=>y.email===x.email))u.push({email:x.email,nome:x.nome,ativo:x.ativo,trocar_senha:x.trocar_senha,soCons:true})}
+ U=u.sort((x,y)=>String(x.nome||x.email).localeCompare(String(y.nome||y.email),'pt-BR'));SOC=new Set(s.map(x=>x.email));ADM=new Set(a.map(x=>x.email));
+ EMP=e.sort((x,y)=>x.ordem-y.ordem);MOD=m.sort((x,y)=>x.ordem-y.ordem);MEMP=me;MMOD=mm;
+ // ferramentas organizadas por blocos: a lista vem de uma função do banco (o HUB não lê a base da ferramenta)
+ BLOCOS={};for(const x of MOD.filter(x=>x.por_blocos)){const {data:bl}=await sb.rpc('hub_blocos',{p_empresa:x.empresa,p_modulo:x.slug});
+  BLOCOS[x.empresa+'|'+x.slug]=(bl||[]).map(b=>({id:b.id,nome:(b.codigo?b.codigo+' · ':'')+b.nome,restrito:!!b.restrito,ordem:+b.ordem||99})).sort((p,q)=>p.ordem-q.ordem)}
+}
+function resumo(email){
+ const out=[];
+ if(SOC.has(email))return '<span class="tag soc">Tudo (Sócio Proprietário)</span>';
+ if(ADM.has(email))return '<span class="tag adm">Tudo, menos o que é só de sócios</span>';
+ MEMP.filter(x=>x.email===email&&x.papel==='admin').forEach(x=>out.push(`<span class="tag">${esc(nomeEmp(x.empresa))}: administrador</span>`));
+ MMOD.filter(x=>x.email===email).forEach(x=>out.push(`<span class="tag">${esc(nomeMod(x.empresa,x.modulo))}: ${PAPEL[x.papel]}${x.blocos&&x.blocos.length?' ('+x.blocos.length+' bloco'+(x.blocos.length>1?'s':'')+')':''}</span>`));
+ const c=consDe(email);if(c)out.push(`<span class="tag">Consultório: ${PERFIL_CONS[c.perfil]||c.perfil}</span>`);
+ return out.join('')||'<span class="muted">Sem acesso</span>';
+}
+const nomeEmp=s=>(EMP.find(e=>e.slug===s)||{}).nome||s;
+const nomeMod=(e,m)=>(MOD.find(x=>x.empresa===e&&x.slug===m)||{}).nome||m;
+function montar(){
+ $('app').innerHTML=`<header class="hero"><div class="top"><a class="brand" href="./${DEMO?'?demo=1':''}"><img src="assets/aax-logo-fundo-escuro.svg" alt="AAX Consultores"><span>Usuários e acessos</span></a><div class="user"><div class="who"><b>${esc(EU.nome||EU.email)}</b><small>${CAT[EU.categoria]}</small></div><a class="out" href="./${DEMO?'?demo=1':''}" style="text-decoration:none">Ferramentas</a><button class="out" onclick="sair()">Sair</button></div></div></header>
+ ${DEMO?'<div class="demo">Modo demonstração (teste local): pessoas de exemplo, nada é gravado.</div>':''}
+ <main><div class="wrap"><div class="tabs"><button id="t-u" onclick="aba('u')">Usuários</button><button id="t-l" onclick="aba('l')">Registro de alterações</button></div><div id="corpo"></div></div></main>
+ <footer>Desenvolvido por <b>AAX Consultores</b> · Direitos reservados</footer>`;
+ desenhar();
+}
+function aba(a){ABA=a;desenhar()}
+function desenhar(){
+ $('t-u').className=ABA==='u'?'on':'';$('t-l').className=ABA==='l'?'on':'';
+ if(ABA==='l'){logTela();return}
+ const l=U.filter(u=>!Q||(u.nome+' '+u.email).toLowerCase().includes(Q.toLowerCase()));
+ $('corpo').innerHTML=`<div class="bar"><input placeholder="Buscar nome ou e-mail" value="${esc(Q)}" oninput="Q=this.value;desenhar();const i=document.querySelector('.bar input');i.focus();i.setSelectionRange(99,99)"><span style="flex:1"></span><span class="muted">${l.length} usuários</span><button class="btn cor" onclick="editar()">+ Novo usuário</button></div>
+ <div class="tw"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Categoria</th><th>Acessos</th><th>Situação</th></tr></thead><tbody>${l.map(u=>`<tr data-e="${esc(u.email)}" onclick="editar(this.dataset.e)"><td><b>${esc(u.nome||'')}</b></td><td>${esc(u.email)}</td><td><span class="tag ${SOC.has(u.email)?'soc':ADM.has(u.email)?'adm':''}">${CAT[catDe(u.email)]}</span></td><td>${resumo(u.email)}</td><td>${u.ativo?'Ativo':'<span class="tag off">Inativo</span>'}${u.trocar_senha?' <span class="tag">aguardando 1º acesso</span>':''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="regra"><b>Regras de acesso (as mesmas da AAX).</b> <b>Sócio Proprietário</b>: acesso total, inclusive ao que é só de sócios; é o único que muda sócios e administradores. <b>Administrador de Módulos</b>: administra todas as empresas e ferramentas, menos as marcadas como só de sócios, e cuida dos usuários (não mexe em sócios nem em outros administradores). <b>Parceiro</b>: só o que for liberado — administrador de uma empresa (todas as ferramentas dela) ou, por ferramenta, <b>Editor</b> (lança e altera) ou <b>Leitor</b> (só consulta). Nas ferramentas organizadas por blocos dá para limitar a pessoa a alguns blocos; bloco restrito só aparece para administradores e para quem o tiver na lista. Nada é apagado: o usuário é inativado, e toda mudança fica no registro com quem fez e quando. A regra vale no banco de dados, não só na tela.</div>`;
+}
+function editar(email){
+ const u=email?U.find(x=>x.email===email):{email:'',nome:'',ativo:true};
+ const cat=email?catDe(email):'parceiro';
+ const prot=!souSocio()&&(cat!=='parceiro');
+ const dis=prot?'disabled':'';
+ let h=prot?'<div class="aviso">Só o Sócio Proprietário altera sócios e administradores.</div>':'';
+ h+=`<div class="grid2"><label class="fl">Nome<input id="u-nome" value="${esc(u.nome||'')}" ${dis}></label><label class="fl">E-mail (é o login)<input id="u-email" type="email" value="${esc(u.email)}" ${email?'disabled':''}></label><label class="fl" style="flex-direction:row;align-items:center;gap:8px;padding-top:22px"><input type="checkbox" id="u-ativo" ${u.ativo?'checked':''} ${dis}> Usuário ativo</label></div>`;
+ h+=`<h4 class="sec">Categoria</h4><div class="cat">${['parceiro','admin_modulos','socio'].map(c=>`<label><input type="radio" name="cat" value="${c}" ${cat===c?'checked':''} ${(c!=='parceiro'&&!souSocio())||prot?'disabled':''} onchange="document.getElementById('u-acc').style.display=this.value==='parceiro'?'':'none'"><span><b>${CAT[c]}</b><small>${{parceiro:'Só o que for liberado abaixo',admin_modulos:'Tudo, menos o que é só de sócios',socio:'Acesso total'}[c]}</small></span></label>`).join('')}</div>`;
+ h+=`<div id="u-acc" style="${cat==='parceiro'?'':'display:none'}"><h4 class="sec">O que a pessoa acessa</h4>${EMP.map(e=>{const adm=MEMP.some(x=>x.email===email&&x.empresa===e.slug&&x.papel==='admin');
+  const temCons=MOD.some(m=>m.empresa===e.slug&&EH_CONS(m.empresa,m.slug));
+  return `<div class="emp"><h4>${e.logo?`<img src="${esc(e.logo)}" alt="">`:''}${esc(e.nome)}${e.somente_socios?' <span class="tag soc">só você</span>':''}</h4>${e.somente_socios?'<p class="muted" style="font-size:12.5px;margin:0 0 6px">Exclusivo do Sócio Proprietário: não pode ser liberado a outras pessoas.</p>':temCons?'':`<label style="font-size:13px;display:flex;gap:7px;align-items:center;margin-bottom:6px"><input type="checkbox" class="e-adm" data-e="${esc(e.slug)}" ${adm?'checked':''} ${dis}> Administrador desta empresa (todas as ferramentas dela)</label>`}
+  ${MOD.filter(m=>m.empresa===e.slug).map(m=>{
+   if(EH_CONS(m.empresa,m.slug)){const c=consDe(email)||{};
+    return `<div class="mod"><span>${esc(m.nome)}<br><small class="muted">Perfis do próprio consultório</small></span><select class="m-c" ${dis||(email&&email===EU.email)?'disabled':''}><option value="">Sem acesso</option>${Object.entries(PERFIL_CONS).map(([k,v])=>`<option value="${k}" ${c.perfil===k?'selected':''}>${v}</option>`).join('')}</select></div>`}
+   if(m.somente_socios)return `<div class="mod"><span>${esc(m.nome)}</span><select disabled><option>Só você</option></select></div>`;
+   const mm=MMOD.find(x=>x.email===email&&x.empresa===e.slug&&x.modulo===m.slug)||{};const BL=m.por_blocos?(BLOCOS[e.slug+'|'+m.slug]||[]):[];
+   return `<div class="mod"><span>${esc(m.nome)}</span><select class="m-p" data-e="${esc(e.slug)}" data-m="${esc(m.slug)}" ${dis}><option value="">Sem acesso</option><option value="editor" ${mm.papel==='editor'?'selected':''}>Editor</option><option value="leitor" ${mm.papel==='leitor'?'selected':''}>Leitor</option></select>${BL.length?`<div class="blk"><span class="muted" style="font-size:12.5px;width:100%">Blocos liberados (nenhum marcado = todos os não restritos):</span>${BL.map(b=>`<label><input type="checkbox" class="m-b" value="${esc(b.id)}" ${(mm.blocos||[]).includes(b.id)?'checked':''} ${dis}> ${esc(b.nome)}${b.restrito?' 🔒':''}</label>`).join('')}</div>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
+ if(email&&!prot)h+=`<h4 class="sec">Login</h4><p class="muted" style="font-size:13px;margin-top:0">O login é o mesmo para todas as ferramentas. Para quem ainda não tem login, defina uma senha inicial e passe à pessoa por um canal seguro; no primeiro acesso ela é obrigada a criar a própria senha. Se o e-mail já tiver login em outra ferramenta, a senha dele não muda. A senha nunca fica gravada na ferramenta. Nunca compartilhe senhas.</p><div class="grid2"><label class="fl">Senha inicial (mín. 8)<input id="u-senha" type="text" autocomplete="off"></label><div style="padding-top:22px"><button class="btn" data-e="${esc(email)}" onclick="senhaInicial(this.dataset.e)">Criar login com esta senha</button></div></div>`;
+ $('mdl').innerHTML=`<div class="box"><div class="mh"><h3>${email?esc(u.nome||u.email):'Novo usuário'}</h3><button class="x" onclick="fechar()">×</button></div><div class="mb">${h}</div><div class="mf"><span style="flex:1"></span><button class="btn" onclick="fechar()">Cancelar</button>${prot?'':`<button class="btn pri" data-e="${esc(email||'')}" onclick="salvar(this.dataset.e||null)">Salvar</button>`}</div></div>`;
+ $('mdl').classList.add('show');
+}
+function fechar(){$('mdl').classList.remove('show');$('mdl').innerHTML=''}
+async function salvar(email){
+ const novo=!email;const em=(novo?$('u-email').value:email).trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('E-mail inválido.',1);return}
+ if(novo&&U.some(u=>u.email===em)){toast('Este e-mail já está cadastrado.',1);return}
+ const cat=(document.querySelector('input[name=cat]:checked')||{}).value||'parceiro';
+ const usr={email:em,nome:$('u-nome').value.trim(),ativo:$('u-ativo').checked};
+ const empAdm=[...document.querySelectorAll('.e-adm')].map(c=>({e:c.dataset.e,on:c.checked}));
+ const mods=[...document.querySelectorAll('.m-p')].map(s=>{const box=s.closest('.mod');const bl=[...box.querySelectorAll('.m-b:checked')].map(c=>c.value);return {e:s.dataset.e,m:s.dataset.m,p:s.value,b:bl.length?bl:null}});
+ const selC=document.querySelector('.m-c');const perfilC=selC&&!selC.disabled?selC.value:null;
+ if(DEMO){toast('Modo demonstração: nada foi gravado.');fechar();return}
+ try{
+  const ok=r=>{if(r.error)throw r.error};
+  ok(await sb.from('hub_usuarios').upsert(usr));
+  // consultório: o perfil fica em membros (só Acesso Total grava); nunca apaga, só inativa; ninguém mexe no próprio perfil por aqui
+  if(perfilC!==null&&em!==EU.email){const cur=MEMB.find(x=>x.email===em);const quer=cat==='parceiro'&&usr.ativo?perfilC:'';
+   if(quer){if(!cur)ok(await sb.from('membros').insert({email:em,nome:usr.nome||null,perfil:quer,ativo:true}));
+    else if(cur.perfil!==quer||!cur.ativo||(usr.nome&&cur.nome!==usr.nome))ok(await sb.from('membros').update({perfil:quer,ativo:true,nome:usr.nome||cur.nome}).eq('email',em))}
+   else if(cur&&cur.ativo)ok(await sb.from('membros').update({ativo:false}).eq('email',em))}
+  if(souSocio()){
+   if(cat==='socio'&&!SOC.has(em))ok(await sb.from('hub_socios').insert({email:em}));
+   if(cat!=='socio'&&SOC.has(em)){if(em===EU.email){throw new Error('Você não pode tirar a si mesmo de Sócio.')}ok(await sb.from('hub_socios').delete().eq('email',em))}
+   if(cat==='admin_modulos'&&!ADM.has(em))ok(await sb.from('hub_admins_modulos').insert({email:em}));
+   if(cat!=='admin_modulos'&&ADM.has(em))ok(await sb.from('hub_admins_modulos').delete().eq('email',em));
+  }
+  const parc=cat==='parceiro';
+  for(const x of empAdm){const tem=MEMP.some(r=>r.email===em&&r.empresa===x.e&&r.papel==='admin');
+   if(parc&&x.on&&!tem)ok(await sb.from('hub_membros_empresa').upsert({email:em,empresa:x.e,papel:'admin'}));
+   if((!parc||!x.on)&&tem)ok(await sb.from('hub_membros_empresa').delete().eq('email',em).eq('empresa',x.e))}
+  for(const x of mods){const a=MMOD.find(r=>r.email===em&&r.empresa===x.e&&r.modulo===x.m);
+   if(parc&&x.p){if(!a||a.papel!==x.p||JSON.stringify(a.blocos||null)!==JSON.stringify(x.b))ok(await sb.from('hub_membros_modulo').upsert({email:em,empresa:x.e,modulo:x.m,papel:x.p,blocos:x.b}))}
+   else if(a)ok(await sb.from('hub_membros_modulo').delete().eq('email',em).eq('empresa',x.e).eq('modulo',x.m))}
+ }catch(e){toast('Não foi possível salvar: '+(e.message||e),1);await carregar();desenhar();return}
+ await carregar();fechar();desenhar();toast(novo?'Usuário criado. Agora defina a senha inicial (abra o usuário de novo).':'Acessos salvos.');
+}
+async function senhaInicial(email){
+ const s=$('u-senha').value;if(s.length<8){toast('A senha inicial precisa ter ao menos 8 caracteres.',1);return}
+ if(DEMO){toast('Modo demonstração: nada foi gravado.');return}
+ // quem tem acesso ao consultório usa a função do consultório (cria o login ou redefine a senha e obriga a troca no 1º acesso)
+ const cons=!!consDe(email);
+ const {data,error}=cons?await sb.rpc('definir_senha_inicial',{p_email:email,p_senha:s}):await sb.rpc('hub_definir_senha_inicial',{p_email:email,p_senha:s});
+ $('u-senha').value='';
+ if(error){toast(error.message,1);return}
+ toast(cons?'Senha inicial definida. No primeiro acesso a pessoa cria a própria senha.':data==='ja_existe'?'Este e-mail já tem login: a senha dele não foi mudada. A pessoa entra com a senha que já usa (ou "Esqueci a senha").':'Login criado. No primeiro acesso a pessoa cria a própria senha.');
+ await carregar();desenhar();
+}
+async function logTela(){
+ $('corpo').innerHTML='<div class="muted">Carregando…</div>';
+ let l=[];
+ if(!DEMO){const {data,error}=await sb.from('hub_log_acessos').select('*').order('em',{ascending:false}).limit(500);if(error){$('corpo').innerHTML='<div class="aviso">'+esc(error.message)+'</div>';return}l=data}
+ const T={hub_usuarios:'Usuário',hub_socios:'Sócio Proprietário',hub_admins_modulos:'Administrador de Módulos',hub_empresas:'Empresa',hub_modulos:'Ferramenta',hub_membros_empresa:'Administrador da empresa',hub_membros_modulo:'Acesso à ferramenta',login:'Login'};
+ const A={insert:'incluiu',update:'alterou',delete:'retirou'};
+ const desc=x=>{const o=x.depois||x.antes||{};const p=[];if(o.email)p.push(o.email);if(o.empresa)p.push(nomeEmp(o.empresa));if(o.modulo)p.push(nomeMod(o.empresa,o.modulo));if(o.papel)p.push(PAPEL[o.papel]||o.papel);if(o.blocos)p.push(o.blocos.length+' blocos');
+  if(x.acao==='update'&&x.antes&&x.depois){Object.keys(x.depois).forEach(k=>{if(JSON.stringify(x.antes[k])!==JSON.stringify(x.depois[k])&&k!=='trocar_senha')p.push(k+': '+(x.antes[k]??'')+' → '+(x.depois[k]??''))})}return p.join(' · ')};
+ $('corpo').innerHTML=l.length?`<div class="tw"><table><thead><tr><th>Quando</th><th>Quem</th><th>O quê</th><th>Detalhe</th></tr></thead><tbody>${l.map(x=>`<tr style="cursor:default"><td style="white-space:nowrap">${new Date(x.em).toLocaleString('pt-BR')}</td><td>${esc(x.por||'sistema')}</td><td>${esc(T[x.tabela]||x.tabela)} · ${esc(A[x.acao]||x.acao)}</td><td>${esc(desc(x))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Nenhum registro'+(DEMO?' (modo demonstração)':'')+'.</div>';
+}
+(async()=>{
+ if(!DEMO){let s;try{s=await conectar()}catch(e){document.body.innerHTML='<div class="empty">Sem conexão.</div>';return}
+  if(!s){telaLogin();return}
+  const {data}=await sb.rpc('hub_meu_acesso');EU=data;
+  if(!EU||!EU.ativo||(EU.categoria!=='socio'&&EU.categoria!=='admin_modulos')){location.replace('./');return}}
+ try{await carregar()}catch(e){document.body.innerHTML='<div class="empty">Não consegui carregar: '+esc(e.message)+'</div>';return}
+ montar();$('veil').classList.add('hide');
+})();
+</script>
+</body>
+</html>

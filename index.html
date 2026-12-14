@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ferramentas · AAX Consultores</title>
+<link rel="icon" href="assets/aax-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gantari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/hub.css">
+</head>
+<body>
+<div class="veil" id="veil"><div class="spin"></div></div>
+<div id="app"></div>
+<div id="toast"></div>
+<script src="assets/hub.js"></script>
+<script>
+const IC={
+ arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="m12 13 4-5"/><circle cx="12" cy="13" r="1.4"/><path d="M3 20h18"/></svg>',
+ agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h5M7 17h9"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11h5M19.5 8.5v5"/></svg>'
+};
+// ícone de cada ferramenta vem do cadastro (hub_modulos.icone); sem cadastro, usa o padrão
+const PAPEL={admin:'Administrador',editor:'Editor',leitor:'Leitor',medica:'Acesso Médico',secretaria:'Acesso Secretária'};
+let A=null,SEL=null;
+const saud=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+
+function montar(){
+ const eq=A.categoria==='socio'||A.categoria==='admin_modulos';
+ document.body.className='';
+ $('app').innerHTML=`<header class="hero"><div class="top"><a class="brand" href="./"><img src="assets/aax-logo-fundo-escuro.svg" alt="AAX Consultores"><span>Ferramentas</span></a><div class="user"><div class="who"><b>${esc(A.nome||A.email)}</b><small>${CAT[A.categoria]||''}</small></div>${eq?`<a class="adm" href="usuarios.html${DEMO?'?demo=1':''}">${IC.users}<span>Gestão de usuários</span></a>`:''}<span class="av">${esc(ini(A.nome||A.email))}</span><button class="out" onclick="sair()">Sair</button></div></div></header>
+ ${DEMO?'<div class="demo">Modo demonstração (teste local): dados de exemplo, nada é gravado.</div>':''}
+ <main><div class="strip" id="strip"></div><div class="orgband" id="band"><div class="in"><span class="plate" id="plate"></span><div><h2 id="b-nome"></h2><p class="ds" id="b-ds"></p><p class="hi" id="b-hi"></p></div></div></div><div class="panel" id="panel"></div></main>
+ <footer>Desenvolvido por <b>AAX Consultores</b> · Direitos reservados © ${new Date().getFullYear()}</footer>`;
+ const E=A.empresas||[];
+ if(!E.length){$('panel').innerHTML='<div class="empty">Nenhum sistema liberado para o seu usuário ainda. Fale com o administrador.</div>';return}
+ $('strip').innerHTML=E.map(e=>`<button class="co" data-s="${esc(e.slug)}" title="${esc(e.nome)}" onclick="abrir(this.dataset.s)">${e.logo?`<img src="${esc(e.logo)}" alt="${esc(e.nome)}">`:`<span class="txt">${esc(e.nome)}</span>`}</button>`).join('');
+ let ult=null;try{ult=localStorage.getItem('hub.ultEmpresa')}catch(_){}
+ abrir((E.find(e=>e.slug===ult)||E.find(e=>e.modulos.some(m=>m.url))||E[0]).slug);
+}
+function abrir(slug){
+ const e=(A.empresas||[]).find(x=>x.slug===slug);if(!e)return;SEL=slug;
+ try{localStorage.setItem('hub.ultEmpresa',slug)}catch(_){}
+ document.querySelectorAll('.co').forEach(c=>c.classList.toggle('sel',c.dataset.s===slug));
+ document.documentElement.style.setProperty('--org',e.cor||'#14182E');
+ const b=$('band');b.classList.add('show');b.style.setProperty('--oc',e.cor||'#14182E');
+ $('plate').innerHTML=e.logo?`<img src="${esc(e.logo)}" alt="">`:`<b>${esc(ini(e.nome))}</b>`;
+ $('b-nome').textContent=e.nome;$('b-ds').textContent=e.descricao||'';
+ const ok=e.modulos.filter(m=>m.url).length;const nm=String(A.nome||'').split(' ')[0];
+ $('b-hi').textContent=ok?`${saud()}${nm?', '+nm:''}. Escolha uma ferramenta para começar.`:'Nenhuma ferramenta desta empresa liberada para você.';
+ $('panel').innerHTML=`<header>Ferramentas · <b>${esc(e.nome)}</b> · ${e.modulos.length===1?'1 ferramenta':e.modulos.length+' ferramentas'}</header><ul class="mlist">${e.modulos.map(m=>m.url?`<li><a href="${esc(m.url)}"><span class="ic">${IC[m.icone]||IC.gauge}</span><span>${esc(m.nome)}</span><span class="pp">${PAPEL[m.papel]||''}</span><span class="ic">${IC.arrow}</span></a><p class="desc">${esc(m.descricao||'')}</p></li>`:`<li><span class="na" title="Ferramenta não liberada para o seu usuário">${IC.lock}<span>${esc(m.nome)}</span></span><p class="desc" style="color:#a9aebb">${esc(m.descricao||'')}</p></li>`).join('')}</ul>`;
+}
+(async()=>{
+ if(DEMO){A=DEMO_ACESSO;montar();$('veil').classList.add('hide');return}
+ let s;try{s=await conectar()}catch(e){document.body.innerHTML='<div class="empty">Sem conexão com a internet. Tente de novo.</div>';return}
+ if(!s){telaLogin();return}
+ const {data,error}=await sb.rpc('hub_meu_acesso');
+ if(error){telaLogin(null,'Não consegui conferir o seu acesso: '+error.message);return}
+ if(!data||!data.ativo){document.body.className='login-pg';document.body.innerHTML=`<div class="login"><div class="lbox"><img src="assets/aax-logo.svg" class="llogo" alt=""><h1>Sem acesso</h1><p class="sub">O e-mail ${esc(data&&data.email||'')} ainda não tem acesso aos sistemas. Fale com o administrador.</p><button class="lbtn" onclick="sair()">Sair</button></div></div>`;return}
+ A=data;montar();$('veil').classList.add('hide');
+ if(A.trocar_senha||window.RECUP)pedirNovaSenha(!!A.trocar_senha);
+})();
+</script>
+</body>
+</html>
