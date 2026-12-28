@@ -38,7 +38,7 @@ function montar(){
  $('app').innerHTML=`<header class="hero"><div class="top"><a class="brand" href="./"><img src="assets/aax-logo-fundo-escuro.svg" alt="AAX Consultores"><span>Ferramentas</span></a><div class="user"><div class="who"><b>${esc(A.nome||A.email)}</b><small>${CAT[A.categoria]||''}</small></div>${eq?`<a class="adm" href="usuarios.html${DEMO?'?demo=1':''}">${IC.users}<span>Gestão de usuários</span></a>`:''}<span class="av">${esc(ini(A.nome||A.email))}</span><button class="out" onclick="sair()">Sair</button></div></div></header>
  ${DEMO?'<div class="demo">Modo demonstração (teste local): dados de exemplo, nada é gravado.</div>':''}
  <main><div class="strip" id="strip"></div><div class="orgband" id="band"><div class="in"><span class="plate" id="plate"></span><div><h2 id="b-nome"></h2><p class="ds" id="b-ds"></p><p class="hi" id="b-hi"></p></div></div></div><div class="panel" id="panel"></div></main>
- <footer>Desenvolvido por <b>AAX Consultores</b> · Direitos reservados © ${new Date().getFullYear()}</footer>`;
+ <footer><img src="assets/aax-sistemas.png" alt="AAX Sistemas" style="height:34px;border-radius:6px;vertical-align:middle;margin-right:10px">Desenvolvido por <b>AAX Sistemas</b> · Direitos reservados © ${new Date().getFullYear()}</footer>`;
  const E=A.empresas||[];
  if(!E.length){$('panel').innerHTML='<div class="empty">Nenhum sistema liberado para o seu usuário ainda. Fale com o administrador.</div>';return}
  $('strip').innerHTML=E.map(e=>`<button class="co" data-s="${esc(e.slug)}" title="${esc(e.nome)}" onclick="abrir(this.dataset.s)">${e.logo?`<img src="${esc(e.logo)}" alt="${esc(e.nome)}">`:`<span class="txt">${esc(e.nome)}</span>`}</button>`).join('');

@@ -101,7 +101,7 @@ function montar(){
  $('app').innerHTML=`<header class="hero"><div class="top"><a class="brand" href="./${DEMO?'?demo=1':''}"><img src="assets/aax-logo-fundo-escuro.svg" alt="AAX Consultores"><span>Usuários e acessos</span></a><div class="user"><div class="who"><b>${esc(EU.nome||EU.email)}</b><small>${CAT[EU.categoria]}</small></div><a class="out" href="./${DEMO?'?demo=1':''}" style="text-decoration:none">Ferramentas</a><button class="out" onclick="sair()">Sair</button></div></div></header>
  ${DEMO?'<div class="demo">Modo demonstração (teste local): pessoas de exemplo, nada é gravado.</div>':''}
  <main><div class="wrap"><div class="tabs"><button id="t-u" onclick="aba('u')">Usuários</button><button id="t-l" onclick="aba('l')">Registro de alterações</button></div><div id="corpo"></div></div></main>
- <footer>Desenvolvido por <b>AAX Consultores</b> · Direitos reservados</footer>`;
+ <footer><img src="assets/aax-sistemas.png" alt="AAX Sistemas" style="height:34px;border-radius:6px;vertical-align:middle;margin-right:10px">Desenvolvido por <b>AAX Sistemas</b> · Direitos reservados</footer>`;
  desenhar();
 }
 function aba(a){ABA=a;desenhar()}
